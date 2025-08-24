@@ -1,3 +1,73 @@
+// Lazy Loading Implementation
+class LazyLoader {
+    constructor() {
+        this.images = document.querySelectorAll('img[loading="lazy"], [data-lazy="true"]');
+        this.observerOptions = {
+            root: null,
+            rootMargin: '50px',
+            threshold: 0.1
+        };
+        this.init();
+    }
+
+    init() {
+        if ('IntersectionObserver' in window) {
+            this.observer = new IntersectionObserver(this.handleIntersection.bind(this), this.observerOptions);
+            this.images.forEach(img => {
+                this.observer.observe(img);
+            });
+        } else {
+            // Fallback for older browsers
+            this.loadAllImages();
+        }
+    }
+
+    handleIntersection(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const img = entry.target;
+                this.loadImage(img);
+                this.observer.unobserve(img);
+            }
+        });
+    }
+
+    loadImage(img) {
+        if (img.tagName === 'IMG') {
+            // Handle regular images
+            if (img.dataset.src) {
+                img.src = img.dataset.src;
+                img.removeAttribute('data-src');
+            }
+            
+            img.classList.add('lazy-loading');
+            
+            img.onload = () => {
+                img.classList.remove('lazy-loading');
+                img.classList.add('lazy-loaded');
+            };
+            
+            img.onerror = () => {
+                img.classList.remove('lazy-loading');
+                img.classList.add('lazy-error');
+                console.warn('Failed to load image:', img.src);
+            };
+        } else if (img.dataset.lazy === 'true') {
+            // Handle lazy elements (like hero placeholder)
+            img.classList.add('lazy-loaded');
+        }
+    }
+
+    loadAllImages() {
+        this.images.forEach(img => this.loadImage(img));
+    }
+}
+
+// Initialize lazy loading
+document.addEventListener('DOMContentLoaded', () => {
+    new LazyLoader();
+});
+
 // Mobile Navigation Toggle
 const hamburger = document.querySelector('.hamburger');
 const navMenu = document.querySelector('.nav-menu');

@@ -733,3 +733,68 @@ p {
         scroll-behavior: smooth;
     }
 }
+
+/* Lazy Loading Styles */
+.lazy-loading {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.lazy-loaded {
+    opacity: 1;
+}
+
+.lazy-error {
+    opacity: 0.7;
+    background: #1e1e3f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a0aec0;
+    font-size: 0.9rem;
+}
+
+.lazy-placeholder {
+    background: linear-gradient(90deg, #1e1e3f 25%, #2d2d5f 50%, #1e1e3f 75%);
+    background-size: 200% 100%;
+    animation: loading-shimmer 1.5s infinite;
+}
+
+@keyframes loading-shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.work-logo.lazy-loading {
+    background: #1e1e3f;
+    min-height: 100px;
+}
+
+.work-logo.lazy-placeholder {
+    background: linear-gradient(90deg, #1e1e3f 25%, #2d2d5f 50%, #1e1e3f 75%);
+    background-size: 200% 100%;
+    animation: loading-shimmer 1.5s infinite;
+}
+
+.work-logo.lazy-error::before {
+    content: '⚠️ Image failed to load';
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #a0aec0;
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Performance optimization for images */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
